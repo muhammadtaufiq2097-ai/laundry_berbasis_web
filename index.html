@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Laundry Berbasis Web</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Memastikan dropdown terlihat jelas */
+        select.form-control option {
+            background-color: white;
+            color: black;
+        }
+    </style>
+</head>
+
+<body class="animate-fade-in">
+    <div class="notification-container" id="notificationContainer"></div>
+    <div class="auth-container">
+        <!-- Login Card -->
+        <div id="loginCard" class="auth-card animate-pop-in">
+            <div class="auth-header">
+                <h1>Laundry<span> Berbasis Web</span></h1>
+                <p>Silakan masuk ke akun Anda</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email / Username</label>
+                    <input type="text" id="loginEmail" class="form-control" placeholder="Masukkan email/username"
+                        required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Kata Sandi</label>
+                    <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginRole">Masuk Sebagai</label>
+                    <select id="loginRole" class="form-control"
+                        style="background-color: rgba(255, 255, 255, 0.15); color: white; cursor: pointer;">
+                        <option value="user">User / Pembeli</option>
+                        <option value="admin">Admin / Penjual</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Masuk</button>
+            </form>
+            <div class="auth-footer">
+                Belum punya akun? <a href="#" id="toRegister">Daftar sekarang</a>
+            </div>
+        </div>
+
+        <!-- Register Card -->
+        <div id="registerCard" class="auth-card hidden animate-pop-in">
+            <div class="auth-header">
+                <h1>Registrasi<span> Akun</span></h1>
+                <p>Lengkapi data untuk mendaftar</p>
+            </div>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="regName">Nama Lengkap</label>
+                    <input type="text" id="regName" class="form-control" placeholder="Nama Anda" required>
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email / Username</label>
+                    <input type="text" id="regEmail" class="form-control" placeholder="email@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Kata Sandi</label>
+                    <input type="password" id="regPassword" class="form-control" placeholder="••••••••" required>
+                </div>
+                <div class="form-group">
+                    <label for="regRole">Daftar Sebagai</label>
+                    <select id="regRole" class="form-control"
+                        style="background-color: rgba(255, 255, 255, 0.15); color: white; cursor: pointer;">
+                        <option value="user">User / Pembeli</option>
+                        <option value="admin">Admin / Penjual</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Daftar</button>
+            </form>
+            <div class="auth-footer">
+                Sudah punya akun? <a href="#" id="toLogin">Masuk ke sini</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Notification Function
+        function showNotification(title, message, type = 'success') {
+            const container = document.getElementById('notificationContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+
+            const icon = type === 'success' ? '✓' : '✕';
+
+            toast.innerHTML = `
+                <div class="toast-icon">${icon}</div>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+            `;
+
+            container.appendChild(toast);
+
+            // Trigger animation
+            setTimeout(() => toast.classList.add('show'), 100);
+
+            // Remove after 3s
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+
+        // DOM Elements
+        const loginCard = document.getElementById('loginCard');
+        const registerCard = document.getElementById('registerCard');
+        const toRegister = document.getElementById('toRegister');
+        const toLogin = document.getElementById('toLogin');
+
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+
+        // Toggle Forms
+        toRegister.addEventListener('click', (e) => {
+            e.preventDefault();
+            loginCard.classList.add('hidden');
+            registerCard.classList.remove('hidden');
+        });
+
+        toLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            registerCard.classList.add('hidden');
+            loginCard.classList.remove('hidden');
+        });
+
+        // Initialize default users
+        if (!localStorage.getItem('users')) {
+            const defaultUsers = [
+                { name: 'Admin Laundry', email: 'admin', password: 'admin', role: 'admin' }
+            ];
+            localStorage.setItem('users', JSON.stringify(defaultUsers));
+        }
+
+        // Handle Registration
+        registerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const role = document.getElementById('regRole').value;
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+
+            // Validation Logic
+            if (name.length < 8) {
+                showNotification('Validasi Gagal', 'Nama Lengkap minimal 8 karakter!', 'error');
+                return;
+            }
+            if (email.length < 8) {
+                showNotification('Validasi Gagal', 'Email/Username minimal 8 karakter!', 'error');
+                return;
+            }
+            if (password.length < 8) {
+                showNotification('Validasi Gagal', 'Kata Sandi minimal 8 karakter!', 'error');
+                return;
+            }
+
+            if (users.find(u => u.email === email)) {
+                showNotification('Gagal!', 'Username/Email sudah digunakan!', 'error');
+                return;
+            }
+
+            users.push({ name, email, password, role });
+            localStorage.setItem('users', JSON.stringify(users));
+
+            showNotification('Berhasil!', 'Akun Anda telah terdaftar sebagai ' + (role === 'admin' ? 'Admin' : 'Pembeli'), 'success');
+
+            setTimeout(() => {
+                registerCard.classList.add('hidden');
+                loginCard.classList.remove('hidden');
+                registerForm.reset();
+            }, 1000);
+        });
+
+        // Handle Login
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const selectedRole = document.getElementById('loginRole').value;
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user) {
+                if (user.role !== selectedRole) {
+                    showNotification('Gagal Masuk', 'Akun ini terdaftar sebagai ' + (user.role === 'admin' ? 'Admin' : 'Pembeli'), 'error');
+                    return;
+                }
+
+                sessionStorage.setItem('currentUser', JSON.stringify(user));
+                showNotification('Berhasil Masuk!', 'Selamat datang kembali, ' + user.name, 'success');
+
+                setTimeout(() => {
+                    if (user.role === 'admin') {
+                        window.location.href = 'admin_pembayaran.html';
+                    } else {
+                        window.location.href = 'user.html';
+                    }
+                }, 1500);
+            } else {
+                showNotification('Gagal', 'Email atau Kata Sandi salah!', 'error');
+            }
+        });
+    </script>
+</body>
+
+</html>
